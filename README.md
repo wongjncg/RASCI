@@ -1,2 +1,47 @@
 # RASCI
-MATLAB Code for RASCI Calculation
+
+Code for running Restricted Active Space Configuration Interaction (RASCI) in MATLAB.
+
+In RASCI, the spatial orbitals in the active space are partitioned into 3 subspaces: RAS1, CAS & RAS2.
+- RAS1 consists of $m_{\text{RAS1}}$ doubly-occupied orbitals up to $n_{h,\text{max}}$ holes.
+- RAS2 consists of $m_{\text{RAS2}}$ unoccupied orbitals up to $n_{e,\text{max}}$ electrons.
+- CAS consists of $n_{e,\text{CAS}}$ electrons separated into $\alpha$ and $\beta$ spins without restrictions on electron occupancy (localized full CI treatment).
+From these conditions, generate the set of Slater determinants.
+
+In addition, the size of RASCI determinants can be reduced further by restricting the sum of RAS1 holes and RAS2 electrons up to $N_{\text{ord}}$. For example, if $n_{h,\text{max}}=2$ and $n_{e,\text{max}}=2$, $N_{\text{ord}}=2$ allows the following excitations: 1h, 1e, 2h, 2e, 1h+1e. 
+
+The 1-electron and 2-electron integrals are read and parsed from FCIDUMP file. Calculation conditions for FCIDUMP:
+- real orbitals (8-fold permutational symmetry)
+- spin-restricted spatial orbitals (integrals shared by both $\alpha$ and $\beta$)
+- No symmetry (C1 point group)
+Otherwise, the RASCI code will crash or give incorrect results.
+
+The Hamiltonian matrix is constructed from the integrals and then diagonalized to get the eigenvalues and eigenvectors for the lowest few states. Input/Output variables are stored in a single structure array.
+
+## Input variables
+For RASCI calculation:
+- prefix: string attached to structure array, and front of output filename for calculation workflow
+- norb: number of orbitals in the 3 active subspaces $[n_{\text{RAS1}},n_{\text{CAS}},n_{\text{RAS2}}]$
+- nelec_CAS: number of electrons in CAS for each spin $[\alpha,\beta]$
+- maxH: maximum number of holes in RAS1
+- maxE: maximum number of electrons in RAS2
+- nstate: number of lowest energy states to output
+- fcifile: string for FCIDUMP filename
+- Nord: truncate determinants up to Nord holes+electrons. Only used if 'flag_truncate' is enabled.
+- flag_truncate: Boolean flag for truncation scheme
+- flag_save: Boolean flag to save output of RASCI calculation as `.mat` file
+- flag_sparse: Boolean flag to output off-diagonal Hamiltonian matrix elements as $[i,j,H(i,j)]$ array
+- flag_truncate: Boolean flag to debug Hamiltonian matrix. **Note: Slows down calculation speed!**
+
+## Output variables
+From RASCI calculation:
+- en: total & relative energies (ascending order in eV)
+- state: Slater determinant info (including weights, coeffs in descending order of weights)
+- eigenvec: eigenvectors (in order of RAS binary strings)
+- string_ab: basis set of RAS binary strings
+- spin_info: spin multiplicity info
+- set_info: info on RAS binary string subtotal for all $[nH,nE]$ sets of alpha-beta spin pairs
+- infostring: string denoting RASCI calculation info attached to output filename
+- debug_out: debug info of Hamiltonian matrix elements (non-empty if 'flag_debug' is enabled)
+- param: metadata of RASCI input variables & parameters
+- data: metadata of calculation date & time
