@@ -14,7 +14,16 @@ The 1-electron and 2-electron integrals are read and parsed from FCIDUMP file. C
 - spin-restricted spatial orbitals (integrals shared by both $\alpha$ and $\beta$)
 - no symmetry (C1 point group)
 
-Otherwise, the RASCI code will crash or give incorrect results. The Hamiltonian matrix is constructed from the integrals and then diagonalized to get the eigenvalues and eigenvectors for the lowest few states. Input/Output variables are stored in a single structure array.
+Otherwise, the RASCI code will crash or give incorrect results. The Hamiltonian matrix is constructed from the integrals and then diagonalized to get the eigenvalues and eigenvectors for the lowest few states.
+
+Postprocessing functions read output of RASCI calculation to generate:
+- Dyson orbitals (require RASCI calculation of N electron system, and N-1/N+1 electron system)
+- natural orbitals 
+- transition densities
+
+The orbitals and densities are outputted in terms of LCAOs and canonical orbitals. Refer to '/gen_orbital_ORCA_molden' repository for tools to extract LCAO coefficients from MOLDEN file, and how to generate 3D plots using `gen_MO.m` and `gen_dens.m`.
+
+Input/Output variables are stored in a single structure array. See `run_template.m` for example on how to setup and run the code.
 
 ## Input variables
 For RASCI calculation:
@@ -30,6 +39,13 @@ For RASCI calculation:
 - **flag_save**: Boolean flag to save output of RASCI calculation as `.mat` file
 - **flag_sparse**: Boolean flag to output off-diagonal Hamiltonian matrix elements as $[i,j,H(i,j)]$ array
 - **flag_truncate**: Boolean flag to debug Hamiltonian matrix. **Note: Slows down calculation speed!**
+
+For postprocessing
+- **prefix**: string attached to structure array, and from of output filename
+- **stateI**: (initial) state to calculate
+- **stateF**: final state to calculate (used for transition 1-RDM)
+- **lcaofile**: string for LCAO coefficient filename
+- **flag_save**: Boolean flag to output LCAO `.dat` file (except for transition 1-RDM in MO basis)
 
 ## Output variables
 From RASCI calculation:
