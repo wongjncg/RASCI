@@ -92,7 +92,7 @@ for is = 1:dim
       c1b = eb(jb);
       [nH_c1, nE_c1] = update_nhole_nelec(param_RASCI, c1b, 'crea', nH_a1, nE_a1);
       if (flag_truncate && nH_c1 + nE_c1 <= Nord) || ...
-         (flag_truncate && nH_c1 <= maxH && nE_c1 <= maxE)
+         (~flag_truncate && nH_c1 <= maxH && nE_c1 <= maxE)
         % Apply crea-anni pair and calculate phase
         swap_b = apply_crea_anni(param_RASCI, string_ab(is,:), c1b, a1b, 'b');
         phase_b = calc_phase(ob, c1b, a1b);
