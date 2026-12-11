@@ -10,15 +10,16 @@ Occupation numbers within the range [0,2] for spatial orbitals.
 % Unpack parameter set
 param_RASCI = output_RASCI.meta.param;
 % Unpack initial variables
-prefix    = param_PP.prefix;
-stateI    = param_PP.stateI;
-lcaofile  = param_PP.lcaofile;
-flag_save = param_PP.flag_save;
+norb        = param_RASCI.norb;
+prefix      = param_PP.prefix;
+stateI      = param_PP.stateI;
+lcaofile    = param_PP.lcaofile;
+flag_save   = param_PP.flag_save;
 % Unpack output variables
-string_ab  = output_RASCI.string_ab;
-eigenvec   = output_RASCI.eigenvec;
-set_info   = output_RASCI.set_info;
-infostring = output_RASCI.infostring;
+string_ab   = output_RASCI.string_ab;
+eigenvec    = output_RASCI.eigenvec;
+set_info    = output_RASCI.set_info;
+infostring  = output_RASCI.infostring;
 
 % Error printout
 if ~flag_save && length(stateI) > 1
@@ -27,6 +28,9 @@ end
 
 % Load LCAO file of canonical orbitals
 orb_lcao = importdata(string(lcaofile));
+if size(orb_lcao,2) ~= sum(norb)
+ error('Number of canonical orbitals in LCAO does not match number of RASCI spatial orbitals!')
+end
 
 disp('Generate natural orbitals')
 % Iterate
@@ -47,7 +51,7 @@ for i = 1:length(stateI)
   
   % Save
   if flag_save
-    disp('Output natural orbitals as LCAO, and their corresponding occupation numbers as .dat files')
+    disp('Output natural orbitals as LCAO, and their corresponding occupation numbers in .dat files')
     savefile1 = string(prefix) + '_natorb_lcao_state' + string(stateI(i)) + string(infostring) + '.dat';
     writematrix(natorb_lcao, string(savefile1));
     savefile2 = string(prefix) + '_natorb_occnum_state' + string(stateI(i)) + string(infostring) + '.dat';

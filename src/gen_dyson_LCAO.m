@@ -33,7 +33,7 @@ if all(norb ~= norb2)
 end
 
 % Load LCAO file of canonical orbitals
-orb_lcao   = importdata(lcaofile);
+orb_lcao = importdata(lcaofile);
 if size(orb_lcao,2) ~= sum(norb)
  error('Number of canonical orbitals in LCAO does not match number of RASCI spatial orbitals!')
 end
